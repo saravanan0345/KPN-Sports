@@ -1,0 +1,7 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { PageHero } from "@/components/site/PageShell";
+import { ProductGrid } from "@/components/site/ProductCard";
+import { useStorefront } from "@/lib/storefront";
+import { pageHead } from "@/lib/seo";
+export const Route = createFileRoute("/collections/")({ head:()=>pageHead("All Cricket Bats","Explore the KPN SPORTS Triple Blade, Double Blade and Player Edition collections."), component:CollectionsPage });
+function CollectionsPage(){ const {products,categories}=useStorefront(); return <><PageHero eyebrow="Explore our collections" title={<>Find Your <span className="text-fire">Next Bat.</span></>} text="Triple Blade, Double Blade or Player Edition. Choose your collection and make it your game." /><div className="mx-auto max-w-7xl px-4 py-12 sm:px-6"><nav aria-label="Collections" className="mb-8 flex flex-wrap gap-3"><Link to="/collections" className="btn-fire">All Bats</Link>{categories.map(c=><Link key={c.id} to="/collections/$slug" params={{slug:c.slug}} className="btn-ghost">{c.name}</Link>)}</nav>{products.length?<ProductGrid products={products} categoryNames={new Map(categories.map(c=>[c.id,c.name]))}/>:<p className="text-muted-foreground">Our first bats will be added soon.</p>}<p className="mt-8 text-sm text-muted-foreground">Sample products are placeholders. Prices and photos will be added when the real products are ready.</p></div></> }
