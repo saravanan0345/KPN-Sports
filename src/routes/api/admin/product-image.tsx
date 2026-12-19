@@ -100,6 +100,10 @@ export const Route = createFileRoute("/api/admin/product-image")({
           return json({ path: filename });
         }
 
+        if (process.env["VERCEL"]) {
+          return json({ fallback: "inline" }, 422);
+        }
+
         try {
           const { mkdir, writeFile } = await import("node:fs/promises");
           const { resolve } = await import("node:path");
@@ -110,7 +114,7 @@ export const Route = createFileRoute("/api/admin/product-image")({
           return json({ path: `uploads/${filename}` });
         } catch (err) {
           console.error("[admin-upload]", err);
-          return json({ error: "Could not save the image file." }, 500);
+          return json({ fallback: "inline" }, 422);
         }
       },
       DELETE: async ({ request }) => {

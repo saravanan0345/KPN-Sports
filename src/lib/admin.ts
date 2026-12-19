@@ -38,6 +38,25 @@ export async function isCurrentUserAdmin(): Promise<boolean> {
 const BUCKET = "product-images";
 const MAX_BYTES = 8 * 1024 * 1024;
 
+async function compressImageToDataUrl(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const maxDim = 900;
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Could not process image.");
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    return canvas.toDataURL("image/jpeg", 0.8);
+  } finally {
+    bitmap.close();
+  }
+}
+
 /** Uploads one photo and returns its stored path. Verified server-side as admin. */
 export async function uploadProductImage(file: File): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error(`${file.name} is not an image`);
@@ -52,7 +71,14 @@ export async function uploadProductImage(file: File): Promise<string> {
     headers: { Authorization: `Bearer ${token}` },
     body: form,
   });
-  const payload = (await res.json().catch(() => null)) as { path?: string; error?: string } | null;
+  const payload = (await res.json().catch(() => null)) as {
+    path?: string;
+    error?: string;
+    fallback?: string;
+  } | null;
+  if (res.status === 422 && payload?.fallback === "inline") {
+    return compressImageToDataUrl(file);
+  }
   if (!res.ok || !payload?.path) {
     throw new Error(payload?.error || "Could not upload image");
   }
@@ -62,7 +88,9 @@ export async function uploadProductImage(file: File): Promise<string> {
 export async function removeProductImages(paths: string[]): Promise<void> {
   if (paths.length === 0) return;
   const localPaths = paths.filter((p) => p.startsWith("uploads/"));
-  const remotePaths = paths.filter((p) => !p.startsWith("uploads/"));
+  const remotePaths = paths.filter(
+    (p) => !p.startsWith("uploads/") && !p.startsWith("data:") && !p.startsWith("http"),
+  );
   if (localPaths.length > 0) {
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData.session?.access_token;

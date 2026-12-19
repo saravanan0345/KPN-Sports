@@ -53,6 +53,9 @@ export function useStorefront(): Storefront {
 
 /** Product photos live in private storage and are served through the app. */
 export function productImageUrl(path: string): string {
+  if (path.startsWith("data:") || path.startsWith("http://") || path.startsWith("https://")) {
+    return path;
+  }
   return `/api/public/product-image/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
