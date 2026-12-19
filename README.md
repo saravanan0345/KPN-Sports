@@ -1,29 +1,29 @@
-# Welcome to your Lovable project
+# KPN SPORTS – Premium Cricket Bat E-Commerce Store
 
-This project was built with [Lovable](https://lovable.dev).
+Official web storefront and admin dashboard for **KPN SPORTS** (*Power your game. Own the crease.*).
 
-## Build with Lovable
+## Features
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+- **Cinematic Storefront:** Full-screen stadium hero with looping video, cricket animations, featured bats, and collection showcases (*Triple Blade*, *Double Blade*, *Player Edition*).
+- **Product Experience:** MRP strikethrough, Offer Price, auto-calculated discount percentage (`% OFF`), stock availability, multi-image left/right slider, zoom/pan, and 360° drag-to-rotate viewer.
+- **Cart & WhatsApp Checkout:** Persistent cart (`localStorage`), admin-configurable delivery charges, customer delivery form, and pre-filled WhatsApp order summary (`916381574175`).
+- **Admin Dashboard (`/admin`):** Manage products, multiple product images, sections/categories, order statuses, and store settings.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+## Tech Stack
 
-## Development
+- TanStack Start + TanStack Router + TanStack Query
+- React + TypeScript + Tailwind CSS v4 + Framer Motion (`motion`)
+- Supabase (Database, Auth, Storage)
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Local Development
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
 
-## Built with
+## Scripts
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+- `npm run dev` — Start local development server (`http://localhost:8080`)
+- `npm run build` — Build client and server bundles
+- `npm test` — Run Vitest unit tests
